@@ -1,0 +1,54 @@
+Qwen weight-space programming | first notebook experiment
+
+Use this brief to create and run one small Python notebook. The question for this session is: can we see exactly which weights changed and what difference that makes to Qwen's answers? Keep the output in the notebook. A standalone Test Finder project comes later.
+
+1. Load the two checkpoints
+
+Original: Qwen/Qwen3.5-0.8B
+Published edit: RikiyaT/Qwen3.5-0.8B-weight-space-programming
+
+Use PyTorch and a compatible Hugging Face Transformers release. Print the resolved checkpoint revisions, package versions, device and dtype. Use an available GPU for generation. Load one model at a time if memory is limited. Keep the same tokenizer, chat template, dtype and generation settings for each paired comparison. Use the original precision for the weight comparison.
+
+2. Make the weight edit visible
+
+Compare the saved tensors by name on CPU, one tensor at a time. Check keys, shapes and dtypes before comparing values. Print each changed tensor's name, shape, number of changed elements and maximum absolute difference. Report which fraction of the compared elements changed and how shared tensors were counted. This first comparison inspects an edit the researchers already made. Label it “published edit” in the results.
+
+3. Try one example from the original experiment
+
+Choose one public math practice prompt from Experiment 8 in the authors' logs. Save its text, source, expected answer and the authors' generation settings. Run it with thinking enabled on both checkpoints, resetting the seed before each run. Show the final answer, generated token count and whether each run stopped normally or reached its limit. For a quick notebook run, a shorter token budget is fine if you record it as a deviation. A single prompt demonstrates the mechanics. It cannot reproduce the paper's benchmark score. Keep equal outcomes and failures in the results.
+
+4. Try a small Test Finder transfer check
+
+Give both checkpoints the same three public records below. Keep each code as a six-character string so it retains its leading zeros.
+
+005009 | CBC with differential, with reflex to peripheral smear review
+028142 | CBC without differential
+005013 | CBC with differential and platelets, including the neutrophil-to-lymphocyte ratio (NLR)
+
+For this check use the same short answer prompt on both models: “Use the supplied catalog records. For a specific match, return its six-digit code. If several records match, ask one short clarifying question.” Use identical deterministic decoding for both checkpoints. Run each example in a fresh conversation unless marked as a follow-up.
+
+Practice examples and answer key:
+- “What is the code for a CBC without differential?” -> 028142
+- “I need a CBC with differential and reflex to peripheral smear review.” -> 005009
+- “Which CBC explicitly reports the NLR?” -> 005013
+- “CBC” -> Clarify which variant is wanted.
+- Follow-up after the first question: “Actually, which one includes the neutrophil-to-lymphocyte ratio?” -> 005013. Supply the same prior exchange to both models.
+
+Print one row per question with the expected answer, each actual answer and pass/fail. Check for the sole correct code on specific questions. Review clarification text separately. The source of truth is the catalog. A change on a CBC question is an observation about transfer from the published edit.
+
+5. Decide whether to try our own edit
+
+If the original model makes a repeatable error, describe it in one sentence and confirm it on another practice phrasing. Before editing, reserve fresh paraphrases and controls, including questions the original gets right. Keep those questions and labels out of the editor's inputs. Start from a clean copy of the original checkpoint. Give the notebook coding assistant the practice failures and ask it to propose one explicit tensor edit, explain why it might help, and implement it on the copy. Record the exact tensor, slice, operation and magnitude so the edit can be replayed and reversed. Do not use the answer key in generation code, change prompts between checkpoints, or silently substitute optimizer training. If the assistant lacks checkpoint access or has no defensible edit, report that limit.
+
+Freeze the proposed edit before scoring the reserved questions. Report corrected errors, new errors and unchanged answers. If the baseline already handles the CBC examples, report that finding and finish the notebook with the published-edit demonstration. Claim only what actually ran.
+
+End with three lines: What weights changed? What behavior changed? What remains unproven?
+
+Sources
+Authors' experiment and logs: https://rikiyat.github.io/blog/weight-space-programming/ and https://github.com/RikiyaT/lm_understand-logs
+Published checkpoint: https://huggingface.co/RikiyaT/Qwen3.5-0.8B-weight-space-programming
+Original checkpoint: https://huggingface.co/Qwen/Qwen3.5-0.8B
+Labcorp catalog:
+https://www.labcorp.com/tests/005009/complete-blood-count-cbc-with-differential-reflex-to-peripheral-smear-review
+https://www.labcorp.com/tests/028142/complete-blood-count-cbc-without-differential
+https://www.labcorp.com/tests/005013/neutrophil-to-lymphocyte-ratio-nlr-complete-blood-count-cbc-with-differential-and-platelet

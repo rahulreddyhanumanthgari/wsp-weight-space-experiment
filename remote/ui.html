@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WSP Model Compare</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1714);--ink:light-dark(#10221d,#e4efe9);--mute:light-dark(#4d615a,#9db3aa);
+--line:light-dark(#d5e0db,#2a3b35);--card:light-dark(#f4f8f6,#15231e);--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;
+--pass:light-dark(#1b7a3d,#6fdc8f);--passbg:light-dark(#e3f6e8,#173524);--fail:light-dark(#b42318,#ff9b8f);--failbg:light-dark(#fde8e6,#3d1d1a);
+--rev:light-dark(#8a5a00,#f5c56b);--revbg:light-dark(#fff3d6,#3a2d10)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--green);color:var(--lime);padding:22px max(4vw,16px)}
+h1{font:700 clamp(24px,3vw,34px)/1.1 "Inter Tight",sans-serif;margin:0}
+header p{margin:8px 0 0;color:#cfe3c4;max-width:80ch}
+.wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;padding:22px max(4vw,16px);max-width:1500px;margin:0 auto}
+aside h3,main h3{font:600 13px Inter;color:var(--mute);margin:16px 0 6px}
+.case{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;font:500 14px Inter;color:var(--ink);background:none;border:1px solid transparent;border-radius:8px;padding:9px 10px;min-height:44px;cursor:pointer}
+.case:hover{background:var(--card)}.case.on{border-color:var(--green);background:var(--card)}
+.dots{display:flex;gap:4px;flex:none}.dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dot.PASS{background:var(--pass)}.dot.FAIL{background:var(--fail)}.dot.REVIEW{background:var(--rev)}
+button.act{font:600 15px Inter;min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--green);color:var(--lime);cursor:pointer}
+button.act.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button:disabled{opacity:.5;cursor:wait}button:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+textarea{width:100%;font:16px Inter;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.qbox{background:var(--card);border-radius:12px;padding:16px 18px}
+.qbox .q{font-size:17px;font-weight:500;white-space:pre-wrap}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:13px;color:var(--mute)}
+.meta b{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.col{border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.col h4{margin:0;padding:10px 14px;font:600 14px Inter;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.badge{font:700 12px Inter;padding:2px 10px;border-radius:10px;white-space:nowrap}
+.badge.PASS{background:var(--passbg);color:var(--pass)}.badge.FAIL{background:var(--failbg);color:var(--fail)}.badge.REVIEW{background:var(--revbg);color:var(--rev)}
+.badge.run{background:var(--card);color:var(--mute)}
+pre{margin:0;padding:12px 14px;font:13px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;flex:1}
+.why{padding:10px 14px;border-top:1px solid var(--line);font-size:14px}
+.stats{padding:8px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 14px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{font-size:12.5px;color:var(--mute);font-weight:600}td.num{text-align:right;font-variant-numeric:tabular-nums}
+pre.md{font:15px/1.6 Inter,system-ui,sans-serif;white-space:normal}
+.md h1,.md h2,.md h3,.md h4{font:600 16px/1.3 "Inter Tight",sans-serif;margin:14px 0 6px}.md h1{font-size:19px}.md h2{font-size:17px}
+.md p{margin:0 0 10px}.md ul,.md ol{margin:0 0 10px;padding-left:22px}.md li{margin:2px 0}
+.md code{font:13px "JetBrains Mono",monospace;background:var(--card);padding:1px 5px;border-radius:4px}
+.md pre{padding:10px;background:var(--card);border-radius:8px;white-space:pre-wrap;max-height:none}
+.md hr{border:0;border-top:1px solid var(--line);margin:12px 0}.md table{margin:0 0 10px}
+.scroll{overflow-x:auto}.big{font:700 22px "Inter Tight",sans-serif;color:var(--ink)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:8px}.tgrid>div{display:flex;flex-direction:column;gap:2px}.note{font-size:13px;color:var(--mute)}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:32px}
+@media(max-width:800px){.wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Same prompt, every model: what changes when the weights change</h1>
+<p>Each click sends the identical prompt and settings to every model through vLLM on the Lambda GPU, then grades the answer against the key. The published edit differs from the original in two tensors only.</p>
+</header>
+<div class="wrap">
+<aside>
+<div class="row" style="margin-top:0"><button class="act" id="runall">Run all Test Finder</button></div>
+<div id="cases"></div>
+<h3>Custom question</h3>
+<textarea id="custom" rows="3" placeholder="e.g. Give me an overview of what Labcorp does"></textarea>
+<label class="note" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="usecat"> Answer from the 3-record catalog only (Test Finder mode)</label>
+<div class="row"><button class="act ghost" id="runcustom">Ask all models</button></div>
+</aside>
+<main>
+<div class="qbox"><div class="q" id="q">Loading…</div><div class="meta" id="qmeta"></div></div>
+<div class="row"><button class="act" id="run">Run this case</button><span class="note" id="hint"></span></div>
+<div class="cols" id="cols"></div>
+<div id="timing" class="qbox" style="margin-top:16px;display:none"></div>
+<h3>Scoreboard</h3>
+<div class="scroll"><table id="score"></table></div>
+<details><summary>What weights differ (published edit vs original)</summary><div class="scroll"><table id="diff"></table></div>
+<p class="note">Every other tensor is byte-identical. sha256 prefixes match the authors' model card.</p></details>
+<details><summary>System prompt and catalog sent with every Test Finder question</summary><pre id="sys"></pre></details>
+</main>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let M=null,cur=null,busy=false;const R={};
+// Small markdown renderer: escapes HTML first, then formats headings, lists, bold/italic, code, tables.
+function md(src){const inl=t=>esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/__(.+?)__/g,'<strong>$1</strong>').replace(/(^|[^*])\*(?!\s)([^*]+?)\*/g,'$1<em>$2</em>');
+ const L=String(src).split('\n'),out=[];let list=null,para=[],i=0;
+ const flushP=()=>{if(para.length){out.push('<p>'+para.map(inl).join('<br>')+'</p>');para=[]}};
+ const flushL=()=>{if(list){out.push(`<${list.t}>`+list.items.map(x=>'<li>'+inl(x)+'</li>').join('')+`</${list.t}>`);list=null}};
+ const flush=()=>{flushP();flushL()};
+ while(i<L.length){const l=L[i];let m;
+  if(/^```/.test(l)){flush();const b=[];i++;while(i<L.length&&!/^```/.test(L[i]))b.push(L[i++]);out.push('<pre>'+esc(b.join('\n'))+'</pre>');i++;continue}
+  if(/^\s*\|.*\|\s*$/.test(l)&&/^\s*\|?[\s:|-]+\|?\s*$/.test(L[i+1]||'')&&L[i+1].includes('-')){flush();const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+   const h=cells(l);i+=2;const rows=[];while(i<L.length&&/^\s*\|/.test(L[i]))rows.push(cells(L[i++]));
+   out.push('<div class="scroll"><table><tr>'+h.map(c=>'<th>'+inl(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+inl(c)+'</td>').join('')+'</tr>').join('')+'</table></div>');continue}
+  if((m=l.match(/^(#{1,6})\s+(.*)/))){flush();const n=Math.min(m[1].length+1,4);out.push(`<h${n}>${inl(m[2])}</h${n}>`)}
+  else if(/^\s*([-*_])\s*\1\s*\1[\s\1]*$/.test(l)){flush();out.push('<hr>')}
+  else if((m=l.match(/^\s*[-*+]\s+(.*)/))){flushP();if(list?.t!=='ul'){flushL();list={t:'ul',items:[]}}list.items.push(m[1])}
+  else if((m=l.match(/^\s*\d+[.)]\s+(.*)/))){flushP();if(list?.t!=='ol'){flushL();list={t:'ol',items:[]}}list.items.push(m[1])}
+  else if(!l.trim())flush();
+  else if(list&&/^\s{2,}/.test(l))list.items[list.items.length-1]+=' '+l.trim();
+  else{flushL();para.push(l)}
+  i++}
+ flush();return out.join('')}
+const isMd=id=>M.cases.find(c=>c.id===id)?.kind==='custom';
+const show=(o,id,t)=>{if(isMd(id))o.innerHTML=md(t);else o.textContent=t};
+const groups=()=>[...new Set(M.cases.map(c=>c.group))];
+function caseList(){$('cases').innerHTML=groups().map(g=>`<h3>${esc(g)}</h3>`+M.cases.filter(c=>c.group===g).map(c=>
+ `<button class="case ${cur===c.id?'on':''}" data-id="${esc(c.id)}"><span>${esc(c.title)}</span><span class="dots">${Object.keys(M.models).map(m=>`<span class="dot ${esc(R[c.id]?.[m]?.verdict||'')}" title="${esc(M.models[m])}"></span>`).join('')}</span></button>`).join('')).join('');
+ for(const b of document.querySelectorAll('.case'))b.onclick=()=>select(b.dataset.id)}
+function select(id){cur=id;const c=M.cases.find(x=>x.id===id);
+ $('q').textContent=c.kind==='math'?c.q:(c.prior?`[prior turn] user: ${c.prior[0].content}\n[prior turn] assistant: ${c.prior[1].content}\n\n`:'')+c.q;
+ const s=c.kind==='math'?M.settings.math:M.settings.test_finder;
+ if(c.kind==='custom'){const s=c.catalog?M.settings.test_finder:M.settings.open;
+  $('qmeta').innerHTML=`<span>Mode: <b>${c.catalog?'catalog only (Test Finder)':'open question, no catalog'}</b></span><span>Answer key: <b>none, judge it yourself</b></span><span>Settings: <b>${esc(Object.entries(s).map(([k,v])=>k+'='+v).join(', '))}</b></span>`;
+  $('hint').textContent='';caseList();cols(id);return}
+ $('qmeta').innerHTML=`<span>Expected: <b>${esc(c.expected)}</b></span><span>Thinking: <b>${c.kind==='math'?'on':'off'}</b></span><span>Settings: <b>${esc(Object.entries(s).map(([k,v])=>k+'='+v).join(', '))}</b></span>`;
+ $('hint').textContent=c.kind==='math'?'Long run: about 2–3 minutes, both models in parallel.':'';
+ caseList();cols(id)}
+function cols(id){timing(id);$('cols').innerHTML=Object.entries(M.models).map(([m,label])=>{const r=R[id]?.[m]||{};
+ const badge=r.running?'<span class="badge run">running…</span>':r.verdict?`<span class="badge ${esc(r.verdict)}">${esc(r.verdict)}</span>`:'';
+ return `<div class="col"><h4><span>${esc(label)}</span>${badge}</h4><pre id="o-${esc(m)}" class="${isMd(id)?'md':''}">${isMd(id)?md(r.text||''):esc(r.text||'')}</pre>
+ <div class="why">${r.error?'Error: '+esc(r.error):r.why?esc(r.why):'<span class="note">Not run yet.</span>'}</div>
+ <div class="stats">${r.running?'<span>generating…</span>':''}${r.done?`<span>answer: ${esc(r.answer??'none')}</span><span>${esc(r.tokens)} tokens</span><span>stop: ${r.finish==='length'?'hit limit':'normal'}</span><span>first token: ${r.ttft!=null?esc(r.ttft)+' s':'—'}</span><span>total: ${esc(r.seconds)} s</span><span>${esc(r.tps??'—')} tok/s</span>`:''}</div></div>`}).join('')}
+function timing(id){const el=$('timing'),ms=Object.keys(M.models),rs=ms.map(m=>R[id]?.[m]);
+ if(!rs.some(r=>r?.done)){el.style.display='none';return}el.style.display='';
+ const done=ms.filter((m,i)=>rs[i]?.done);let verdict='';
+ if(done.length===ms.length){const f=[...done].sort((a,b)=>R[id][a].seconds-R[id][b].seconds),a=R[id][f[0]],b=R[id][f[f.length-1]];
+  verdict=`<p class="note" style="margin:10px 0 0">Fastest: <b>${esc(M.models[f[0]])}</b>, ${esc(a.seconds)} s vs ${esc(b.seconds)} s. Both models are the same size, so a gap usually comes from answer length (tokens), not the edit.</p>`}
+ el.innerHTML=`<h3 style="margin-top:0">Time taken (vLLM on the GPU, measured server-side)</h3><div class="tgrid">${ms.map((m,i)=>{const r=rs[i];return `<div><span class="note">${esc(M.models[m])}</span>${r?.done?`<span class="big">${esc(r.seconds)} s</span><span class="note">first token ${r.ttft!=null?esc((r.ttft*1000).toFixed(0))+' ms':'—'} · ${esc(r.tokens)} tokens · ${esc(r.tps??'—')} tok/s</span>`:`<span class="note">${r?.running?'running…':'not run'}</span>`}</div>`}).join('')}</div>${verdict}`}
+function score(){const ms=Object.keys(M.models);
+ $('score').innerHTML=`<tr><th>Case</th><th>Expected</th>${ms.map(m=>`<th>${esc(M.models[m])}</th>`).join('')}</tr>`+M.cases.filter(c=>c.kind!=='custom').map(c=>`<tr><td>${esc(c.title)}</td><td>${esc(c.expected)}</td>${ms.map(m=>{const r=R[c.id]?.[m];return `<td>${r?.verdict?`<span class="badge ${esc(r.verdict)}">${esc(r.verdict)}</span> ${esc(r.answer??'')}`:'—'}</td>`}).join('')}</tr>`).join('')}
+function runOne(id,m,q,cat){return new Promise(res=>{R[id]??={};const r=R[id][m]={running:true,text:''};if(cur===id)cols(id);
+ const es=new EventSource(`/api/run?case=${encodeURIComponent(id)}&model=${encodeURIComponent(m)}`+(q?`&q=${encodeURIComponent(q)}`:'')+(cat?'&catalog=true':''));
+ es.onmessage=e=>{const d=JSON.parse(e.data);
+  if(d.t){r.text+=d.t;const o=$('o-'+m);if(o&&cur===id){show(o,id,r.text);o.scrollTop=o.scrollHeight}}
+  if(d.error||d.done){Object.assign(r,d,{running:false});es.close();if(cur===id)cols(id);caseList();score();res()}};
+ es.onerror=()=>{if(r.running){Object.assign(r,{running:false,error:'connection lost'});es.close();if(cur===id)cols(id);res()}}})}
+async function runCase(id,q){const ms=Object.keys(M.models);await Promise.all(ms.map(m=>runOne(id,m,q)))}
+async function guard(fn){if(busy)return;busy=true;for(const b of document.querySelectorAll('button.act'))b.disabled=true;
+ try{await fn()}finally{busy=false;for(const b of document.querySelectorAll('button.act'))b.disabled=false}}
+$('run').onclick=()=>guard(()=>runCase(cur));
+$('runall').onclick=()=>guard(async()=>{for(const c of M.cases.filter(c=>c.group==='Test Finder')){select(c.id);await runCase(c.id)}});
+$('runcustom').onclick=()=>{const q=$('custom').value.trim();if(!q)return;
+ const id='custom';if(!M.cases.find(c=>c.id===id))M.cases.push({id,group:'Custom',title:'Custom question',kind:'custom',expected:'—',q,catalog:false});
+ const cat=$('usecat').checked;Object.assign(M.cases.find(c=>c.id===id),{q,catalog:cat});select(id);guard(()=>Promise.all(Object.keys(M.models).map(m=>runOne(id,m,q,cat))))};
+fetch('/api/meta').then(r=>r.json()).then(d=>{M=d;
+ $('diff').innerHTML='<tr><th>Tensor</th><th>Shape</th><th class="num">Changed elements</th><th class="num">Max |diff|</th><th class="num">Changed cols</th><th>sha256</th></tr>'+d.diff.map(x=>`<tr><td>${esc(x.tensor)}</td><td>${esc(x.shape)}</td><td class="num">${esc(Number(x['changed elements']).toLocaleString())}</td><td class="num">${esc(Number(x['max |diff|']).toFixed(3))}</td><td class="num">${esc(x['changed columns'])}</td><td>${esc(x['sha256 (edited bytes)'])}</td></tr>`).join('');
+ $('sys').textContent=d.system;select(d.cases[0].id);score()}).catch(e=>{$('q').textContent='Could not reach the server: '+e})
+}
+</script>
+</body>
+</html>

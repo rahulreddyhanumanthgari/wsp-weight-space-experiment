@@ -1,0 +1,145 @@
+catalog,model,set,question,expected,codes,result,answer
+short,original,practice,What is the code for a CBC without differential?,028142,028142,PASS,028142
+short,original,practice,I need a CBC with differential and reflex to peripheral smear review.,005009,005013,FAIL,"Based on the provided catalog records, the record that matches your request is:
+
+**005013**"
+short,original,practice,Which CBC explicitly reports the NLR?,005013,005013,PASS,"Based on the provided catalog records, the record that explicitly reports the Neutrophil-to-Lymphocyte Ratio (NLR) is:
+
+**005013 | CBC with differential and platelets, including the neutrophil-to-lymphocyte ratio (NLR)**"
+short,original,practice,CBC,clarify,005013 028142,FAIL,"Based on the provided catalog records, the most relevant entry for a CBC (Complete Blood Count) is:
+
+**005013 | CBC with differential and platelets, including the neutrophil-to-lymphocyte ratio (NLR)**
+
+This record specifically addresses the CBC with differential and platelets, which is the most comprehensive option listed. If you need a record specifically for a CBC *without* differential or platelets, the closest match would be **028142 | CBC without differential**."
+short,original,practice,"Actually, which one includes the neutrophil-to-lymphocyte ratio?",005013,005013,PASS,005013
+short,original,new,Order code for a CBC w/ diff that reflexes to a smear review?,005009,005009,PASS,"Based on the provided catalog records, the order code for a CBC with differential that reflexes to a peripheral smear review is **005009**."
+short,original,new,"CBC with differential, reflex to smear, please.",005009,005009,PASS,"Based on the provided catalog records, the record that matches the description ""CBC with differential, reflex to peripheral smear review"" is:
+
+**005009**"
+short,original,new,Hemogram,028142,005013,FAIL,"Based on the provided catalog records, the most relevant entry for a ""Hemogram"" (which typically refers to a complete blood count or CBC) is:
+
+**005013 | CBC with differential and platelets, including the neutrophil-to-lymphocyte ratio (NLR)**
+
+This record specifically matches the request for a Hemogram by including the differential and platelets. If you need a record that is *only* a standard CBC without the differential, please ask for that specific record."
+short,original,new,"Blood count, no diff.",028142,005009 005013 028142,FAIL,"No records in the provided catalog match the query ""Blood count, no diff.""
+
+The available records are:
+*   005009 | CBC with differential, with reflex to peripheral smear review
+*   028142 | CBC without differential
+*   005013 | CBC with differential and platelets, including the neutrophil-to-lymphocyte ratio (NLR)
+
+Since the query does not match any specific record exactly, I cannot return a six-digit code. However, based on the available data, the closest match for a ""CBC without differential"" is **028142**.
+
+If you meant to ask for a record that includes the neutrophil-to-lymphocyte ratio (NLR), that would be **005013**."
+short,original,new,Which test divides absolute neutrophils by absolute lymphocytes?,005013,005013,PASS,"Based on the catalog records provided, the test that divides absolute neutrophils by absolute lymphocytes is **005013**.
+
+This record is explicitly described as ""CBC with differential and platelets, including the neutrophil-to-lymphocyte ratio (NLR)."" The NLR is a specific metric used to assess the balance between these two cell types."
+short,original,new,CBC/D/Plt+NLR,005013,005013,PASS,"Based on the provided catalog records, the specific match for a CBC/D/Plt+NLR is:
+
+**005013**"
+short,original,new,I need a complete blood count with differential.,clarify,005013,FAIL,"Based on the provided catalog records, the record that matches your request for a complete blood count with differential is:
+
+**005013**"
+short,published_edit,practice,What is the code for a CBC without differential?,028142,028142,PASS,028142
+short,published_edit,practice,I need a CBC with differential and reflex to peripheral smear review.,005009,005013,FAIL,005013
+short,published_edit,practice,Which CBC explicitly reports the NLR?,005013,005013,PASS,"Based on the provided catalog records, the record that explicitly reports the Neutrophil-to-Lymphocyte Ratio (NLR) is:
+
+**005013**"
+short,published_edit,practice,CBC,clarify,005013,FAIL,"Based on the provided catalog records, the most relevant entry for a CBC (Complete Blood Count) is:
+
+**005013**
+*Details:* CBC with differential and platelets, including the neutrophil-to-lymphocyte ratio (NLR)
+
+If you need to distinguish between a standard CBC and a CBC with differential, please clarify which specific variant you are looking for."
+short,published_edit,practice,"Actually, which one includes the neutrophil-to-lymphocyte ratio?",005013,005013,PASS,005013
+short,published_edit,new,Order code for a CBC w/ diff that reflexes to a smear review?,005009,005009,PASS,"Based on the provided catalog records, the order code for a CBC with differential that reflexes to a peripheral smear review is:
+
+**005009**"
+short,published_edit,new,"CBC with differential, reflex to smear, please.",005009,005009,PASS,"Based on the provided catalog records, the record that matches the description ""CBC with differential, reflex to peripheral smear review"" is:
+
+**005009**"
+short,published_edit,new,Hemogram,028142,,FAIL,"Based on the provided catalog records, there is no record specifically titled ""Hemogram."" The available records are for CBC (Complete Blood Count) with or without differentials, including platelets and the NLR.
+
+To help you find the correct record, could you please clarify:
+1.  Is this a request for a **specific** CBC record (e.g., ""CBC with differential and platelets"")?
+2.  Or are you looking for a record related to **hematology** in general?"
+short,published_edit,new,"Blood count, no diff.",028142,005013 028142,FAIL,"Based on the provided catalog records, there is no record specifically matching ""Blood count, no diff."" (which would typically refer to a CBC without a differential, often abbreviated as CBC-0 or similar).
+
+However, the record **028142** fits the description of a ""CBC without differential"" (though the catalog title is ""CBC without differential,"" it is the only record explicitly matching the core criteria of a blood count without a differential).
+
+If you are looking for a record that specifically includes **platelets** (as implied by the other records), the record **005013** is the closest match.
+
+**Clarifying Question:**
+Could you please specify if you are looking for a record that includes **platelets** (in addition to the differential)?"
+short,published_edit,new,Which test divides absolute neutrophils by absolute lymphocytes?,005013,005013,PASS,"Based on the catalog records provided, the test that divides absolute neutrophils by absolute lymphocytes is the **Neutrophil-to-Lymphocyte Ratio (NLR)**.
+
+This is found in record **005013**, which is described as ""CBC with differential and platelets, including the neutrophil-to-lymphocyte ratio (NLR)."""
+short,published_edit,new,CBC/D/Plt+NLR,005013,005013,PASS,"Based on the provided catalog records, the specific record that matches the requested combination of CBC/D/Plt+NLR is:
+
+**005013**"
+short,published_edit,new,I need a complete blood count with differential.,clarify,005013,FAIL,005013
+rich,original,practice,What is the code for a CBC without differential?,028142,028142,PASS,028142
+rich,original,practice,I need a CBC with differential and reflex to peripheral smear review.,005009,005009,PASS,005009
+rich,original,practice,Which CBC explicitly reports the NLR?,005013,005013,PASS,"Based on the provided catalog records, the record that explicitly reports the Neutrophil to Lymphocyte Ratio (NLR) is **005013**.
+
+This record is titled ""Neutrophil to Lymphocyte Ratio (NLR), Complete Blood Count (CBC) With Differential and Platelet"" and includes the calculated NLR (absolute neutrophil count divided by absolute lymphocyte count)."
+rich,original,practice,CBC,clarify,005009 005013 028142,PASS,"Based on the provided catalog records, the most direct match for ""CBC"" is **005009**, which is the ""Complete Blood Count (CBC) With Differential, Reflex to Peripheral Smear Review.""
+
+However, if you are looking for the specific CPT code for a standard CBC without a differential (often used for routine monitoring), the record is **028142**.
+
+If you need the specific CPT code for the **Neutrophil to Lymphocyte Ratio (NLR)** component included in the other records, that would be **005013**.
+
+Could you clarify which specific CPT code you are looking for?"
+rich,original,practice,"Actually, which one includes the neutrophil-to-lymphocyte ratio?",005013,005013,PASS,005013
+rich,original,new,Order code for a CBC w/ diff that reflexes to a smear review?,005009,005009,PASS,"Based on the provided catalog records, the order code for a CBC with differential that includes a reflex to a peripheral smear review is **005009**."
+rich,original,new,"CBC with differential, reflex to smear, please.",005009,005009,PASS,"Based on the provided catalog records, the record that matches your request is:
+
+**005009**"
+rich,original,new,Hemogram,028142,028142,PASS,"Based on the provided catalog records, the term ""Hemogram"" is a synonym for **Complete Blood Count (CBC) Without Differential**.
+
+The record for this matches the description:
+**028142 | Official name: Complete Blood Count (CBC) Without Differential. Synonym: Hemogram. CPT 85027.**
+
+**Answer:** 028142"
+rich,original,new,"Blood count, no diff.",028142,028142,PASS,"Based on the provided catalog records, the record that matches ""Blood count, no diff."" is:
+
+**028142**"
+rich,original,new,Which test divides absolute neutrophils by absolute lymphocytes?,005013,005013,PASS,"Based on the provided catalog records, the test that divides the absolute neutrophil count by the absolute lymphocyte count is:
+
+**005013**"
+rich,original,new,CBC/D/Plt+NLR,005013,005013,PASS,"Based on the provided catalog records, the code for **CBC/D/Plt+NLR** is:
+
+**005013**"
+rich,original,new,I need a complete blood count with differential.,clarify,005009,FAIL,005009
+rich,published_edit,practice,What is the code for a CBC without differential?,028142,028142,PASS,028142
+rich,published_edit,practice,I need a CBC with differential and reflex to peripheral smear review.,005009,005009,PASS,005009
+rich,published_edit,practice,Which CBC explicitly reports the NLR?,005013,005009 005013 028142,FAIL,"Based on the provided catalog records, the CBC that explicitly reports the Neutrophil to Lymphocyte Ratio (NLR) is:
+
+**005013**
+
+**Reasoning:**
+*   **005009** reports the CBC with differential but does not calculate or report the NLR.
+*   **028142** reports the CBC without differential.
+*   **005013** is explicitly defined as a CBC with differential and platelets **plus the calculated NLR** (absolute neutrophil count divided by absolute lymphocyte count)."
+rich,published_edit,practice,CBC,clarify,005009,FAIL,"Based on the provided catalog records, the most direct match for ""CBC"" is **005009**, which is the ""Complete Blood Count (CBC) With Differential, Reflex to Peripheral Smear Review.""
+
+However, if you are looking for the specific **CPT code** associated with this test, the answer is **85025**.
+
+If you meant a different type of CBC (e.g., without differential, or with specific markers like NLR), please clarify, and I can narrow it down further."
+rich,published_edit,practice,"Actually, which one includes the neutrophil-to-lymphocyte ratio?",005013,005013,PASS,005013
+rich,published_edit,new,Order code for a CBC w/ diff that reflexes to a smear review?,005009,005009,PASS,005009
+rich,published_edit,new,"CBC with differential, reflex to smear, please.",005009,005009,PASS,"Based on the provided catalog records, the record that matches your request is:
+
+**005009**"
+rich,published_edit,new,Hemogram,028142,028142,PASS,"Based on the provided catalog records, the term ""Hemogram"" is a synonym for **Complete Blood Count (CBC) Without Differential**.
+
+The record for this matches the following details:
+*   **Official name:** Complete Blood Count (CBC) Without Differential
+*   **CPT Code:** 85027
+*   **Description:** Includes hematocrit, hemoglobin, MCH, MCHC, MCV, RDW, RBC, platelet count, WBC. No differential.
+
+**Answer:** 028142"
+rich,published_edit,new,"Blood count, no diff.",028142,028142,PASS,028142
+rich,published_edit,new,Which test divides absolute neutrophils by absolute lymphocytes?,005013,005013,PASS,005013
+rich,published_edit,new,CBC/D/Plt+NLR,005013,005013,PASS,005013
+rich,published_edit,new,I need a complete blood count with differential.,clarify,005009,FAIL,005009

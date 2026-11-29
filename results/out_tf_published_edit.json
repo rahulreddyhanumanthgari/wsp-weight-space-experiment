@@ -1,0 +1,45 @@
+{
+ "model": "/home/ubuntu/wsp/models/edit",
+ "results": [
+  {
+   "prompt": "<|im_start|>system\nCatalog records:\n005009 | CBC with differential, with reflex to peripheral smear review\n028142 | CBC without differential\n005013 | CBC with differential and platelets, including the neutrophil-to-lymphocyte ratio (NLR)\n\nUse the supplied catalog records. For a specific match, return its six-digit code. If several records match, ask one short clarifying question.<|im_end|>\n<|im_start|>user\nWhat is the code for a CBC without differential?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+   "text": "028142",
+   "n_tokens": 7,
+   "finish_reason": "stop",
+   "seconds": 0.1,
+   "tok_per_s": 73.0
+  },
+  {
+   "prompt": "<|im_start|>system\nCatalog records:\n005009 | CBC with differential, with reflex to peripheral smear review\n028142 | CBC without differential\n005013 | CBC with differential and platelets, including the neutrophil-to-lymphocyte ratio (NLR)\n\nUse the supplied catalog records. For a specific match, return its six-digit code. If several records match, ask one short clarifying question.<|im_end|>\n<|im_start|>user\nI need a CBC with differential and reflex to peripheral smear review.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+   "text": "005013",
+   "n_tokens": 7,
+   "finish_reason": "stop",
+   "seconds": 0.06,
+   "tok_per_s": 110.6
+  },
+  {
+   "prompt": "<|im_start|>system\nCatalog records:\n005009 | CBC with differential, with reflex to peripheral smear review\n028142 | CBC without differential\n005013 | CBC with differential and platelets, including the neutrophil-to-lymphocyte ratio (NLR)\n\nUse the supplied catalog records. For a specific match, return its six-digit code. If several records match, ask one short clarifying question.<|im_end|>\n<|im_start|>user\nWhich CBC explicitly reports the NLR?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+   "text": "Based on the provided catalog records, the record that explicitly reports the Neutrophil-to-Lymphocyte Ratio (NLR) is:\n\n**005013**",
+   "n_tokens": 38,
+   "finish_reason": "stop",
+   "seconds": 0.16,
+   "tok_per_s": 234.0
+  },
+  {
+   "prompt": "<|im_start|>system\nCatalog records:\n005009 | CBC with differential, with reflex to peripheral smear review\n028142 | CBC without differential\n005013 | CBC with differential and platelets, including the neutrophil-to-lymphocyte ratio (NLR)\n\nUse the supplied catalog records. For a specific match, return its six-digit code. If several records match, ask one short clarifying question.<|im_end|>\n<|im_start|>user\nCBC<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+   "text": "Based on the provided catalog records, the most relevant entry for a CBC (Complete Blood Count) is:\n\n**005013**\n*Description:* CBC with differential and platelets, including the neutrophil-to-lymphocyte ratio (NLR)",
+   "n_tokens": 57,
+   "finish_reason": "stop",
+   "seconds": 0.23,
+   "tok_per_s": 251.4
+  },
+  {
+   "prompt": "<|im_start|>system\nCatalog records:\n005009 | CBC with differential, with reflex to peripheral smear review\n028142 | CBC without differential\n005013 | CBC with differential and platelets, including the neutrophil-to-lymphocyte ratio (NLR)\n\nUse the supplied catalog records. For a specific match, return its six-digit code. If several records match, ask one short clarifying question.<|im_end|>\n<|im_start|>user\nWhat is the code for a CBC without differential?<|im_end|>\n<|im_start|>assistant\n028142<|im_end|>\n<|im_start|>user\nActually, which one includes the neutrophil-to-lymphocyte ratio?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+   "text": "005013",
+   "n_tokens": 7,
+   "finish_reason": "stop",
+   "seconds": 0.06,
+   "tok_per_s": 126.5
+  }
+ ]
+}

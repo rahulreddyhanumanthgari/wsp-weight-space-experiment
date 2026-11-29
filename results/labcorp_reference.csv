@@ -1,0 +1,13 @@
+set,question,labcorp_test_finder_answer,qwen_short_records,qwen_rich_records,screenshot
+practice,What is the code for a CBC without differential?,028142,028142,028142,labcorp_check/tf1_0.png
+practice,I need a CBC with differential and reflex to peripheral smear review.,005009,005013,005009,labcorp_check/tf2_0.png
+practice,Which CBC explicitly reports the NLR?,005013,005013,005013,labcorp_check/tf3_0.png
+practice,CBC,lists 005009 + 028142 + 005013,005013 (named 028142 as alternative),lists all 3 then asks (leads with 005009),labcorp_check/tf4_0.png
+practice,"Actually, which one includes the neutrophil-to-lymphocyte ratio? (follow-up)",005013,005013,005013,labcorp_check/tf1_1.png
+new,Order code for a CBC w/ diff that reflexes to a smear review?,005009,005009,005009,labcorp_check/n1_0.png
+new,"CBC with differential, reflex to smear, please.",005009,005009,005009,labcorp_check/n2_0.png
+new,Hemogram,028142,005013,028142,labcorp_check/n3_0.png
+new,"Blood count, no diff.",028142,no match,028142,labcorp_check/n4_0.png
+new,Which test divides absolute neutrophils by absolute lymphocytes?,005013,005013,005013,labcorp_check/n5_0.png
+new,CBC/D/Plt+NLR,005013,005013,005013,labcorp_check/n6_0.png
+new,I need a complete blood count with differential.,005009 (only one listed; no question),005013,005009,labcorp_check/n7_retry.png

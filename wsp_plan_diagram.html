@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WSP Experiment Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical lab-notebook plan, plain and exact.
+   IDEA: a transit map: each notebook step is a stop that sits on the Mac line or the Lambda line.
+   PICTURE: large SVG with three lanes (sources, Mac, Lambda); steps slide between lanes as the run mode changes.
+   COLOUR and TYPE: deep green #00463c header, lime-white, coral #ff6f59 marks the Lambda line; Inter Tight + Inter.
+   LAYOUT: finding and mode switch on top, map wide, then detail panel + cost figures, then step table. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1714);--ink:light-dark(#10221d,#e4efe9);--mute:light-dark(#4d615a,#9db3aa);
+--line:light-dark(#d5e0db,#2a3b35);--card:light-dark(#f4f8f6,#15231e);
+--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;
+--mac:light-dark(#e6f5c8,#1d3a2b);--macink:light-dark(#00463c,#cfeeb0);
+--lam:light-dark(#ffe3dd,#3d211c);--lamink:light-dark(#a3301f,#ffb3a6);
+--src:light-dark(#eef2f1,#1a2622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.2vw,46px)}h2{font-size:22px;margin-bottom:10px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--green);color:var(--lime)}
+.top p{max-width:68ch;margin:12px 0 0;color:#cfe3c4}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.modes button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--lime);background:transparent;color:var(--lime);cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--lime);color:var(--green)}
+.modes button:focus-visible,.node:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+figure{margin:0}
+.map{width:100%;height:auto;display:block;color:var(--ink)}
+.map text{font-family:Inter,sans-serif}
+.lane-mac{fill:var(--mac)}.lane-lam{fill:var(--lam)}.lane-src{fill:var(--src)}
+.lt{font:700 15px "Inter Tight",sans-serif}
+.node{cursor:pointer;transition:transform .6s cubic-bezier(.4,.1,.2,1)}
+.node rect{fill:var(--bg);stroke:currentColor;stroke-width:1.2}
+.node.sel rect{stroke:var(--coral);stroke-width:3}
+.node.onlam rect{stroke:var(--lamink)}
+.nt{font-size:13px;font-weight:600}.ns{font-size:11.5px;fill:var(--mute)}
+.edge{fill:none;stroke:var(--mute);stroke-width:1.3}
+.edge.hide{stroke-dasharray:5 4;stroke:var(--coral)}
+.el{font-size:11px;fill:var(--mute)}
+figcaption{color:var(--mute);font-size:14px;margin-top:10px}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;margin-top:28px}
+.panel{background:var(--card);border-radius:12px;padding:20px 22px}
+.panel h3{margin:0 0 6px;font:700 18px "Inter Tight",sans-serif}
+.panel p{margin:6px 0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;margin:4px 0 0}
+.figs dt{font-size:13px;color:var(--mute)}.figs dd{margin:0;font:700 clamp(20px,2.4vw,26px) "Inter Tight",sans-serif;white-space:nowrap}
+.note{font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.num,th.num{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:10px;white-space:nowrap}
+.tag.mac{background:var(--mac);color:var(--macink)}.tag.lam{background:var(--lam);color:var(--lamink)}
+.scroll{overflow-x:auto}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.node{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>In the hybrid plan, Lambda runs only one step: the long math generation</h1>
+<p>Your Mac downloads the checkpoints, compares the weights, runs the CBC check and holds the notebook. A rented GPU runs step 3 at the authors' full 32k-token budget with vLLM, then gets shut down. Pick a mode to see where each step moves.</p>
+<div class="modes" role="group" aria-label="Run mode">
+<button data-m="local">All local</button>
+<button data-m="hybrid">Hybrid (recommended)</button>
+<button data-m="lambda">All Lambda</button>
+</div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<figure>
+<svg class="map" id="map" viewBox="0 0 1000 620" role="img" aria-label="Data flow: Hugging Face checkpoints, author logs and catalog records feed five notebook steps; each step runs on the Mac or on Lambda depending on mode; results return to the notebook on the Mac."></svg>
+<figcaption>Click any box for details. Dashed coral lines are inputs the edit proposer never sees.</figcaption>
+</figure>
+
+<div class="grid">
+<section class="panel" aria-live="polite"><h3 id="dt">Hybrid (recommended)</h3><div id="dd"></div></section>
+<section class="panel">
+<h3 id="ct">Estimated time and cost</h3>
+<dl class="figs" id="figs"></dl>
+<p class="note" id="cn"></p>
+</section>
+</div>
+
+<section style="margin-top:36px">
+<h2>Where each step runs</h2>
+<table class="stack"><thead><tr><th>Step</th><th>Runs on</th><th>Hardware</th><th class="num">Time</th></tr></thead><tbody id="tb"></tbody></table>
+</section>
+
+<section style="margin-top:36px">
+<h2>Hybrid Lambda cost, by GPU</h2>
+<div class="scroll"><table><thead><tr><th>GPU</th><th>Enough for a 0.8B model?</th><th class="num">Approx. price/hr</th><th class="num">About 1 h (step 3)</th><th class="num">About 2 h (+ step 5 scoring)</th></tr></thead>
+<tbody>
+<tr><td>A10, 24 GB</td><td>Yes, with plenty of room</td><td class="num">~$0.75</td><td class="num">~$1</td><td class="num">~$1.50</td></tr>
+<tr><td>A100, 40 GB</td><td>Yes</td><td class="num">~$1.30</td><td class="num">~$1.50</td><td class="num">~$3</td></tr>
+<tr><td>H100, 80 GB</td><td>More than needed</td><td class="num">~$2.50–3.30</td><td class="num">~$3</td><td class="num">~$6</td></tr>
+</tbody></table></div>
+<p class="note">Prices are approximate list prices from memory. Check Lambda's current pricing page before launching. Billing runs until the instance is terminated, not just stopped, so shut it down as soon as the step 3 results are copied back.</p>
+</section>
+</div></main>
+
+<script>
+{
+const S={
+ s1:{t:'Step 1 · Load checkpoints',d:'Download Qwen3.5-0.8B and the published edit, pin their revisions, then print versions, device and dtype.',hw:{mac:'CPU + disk',lam:'GPU node disk'},tm:{mac:'15–25 min',lam:'20–35 min'}},
+ s2:{t:'Step 2 · Weight diff',d:'Compare the tensors by name, one at a time, on CPU. We expect exactly two changed tensors (down_proj in layers 15 and 19, 131,072 weights), checked against the model card sha256 values. The result is identical on any machine.',hw:{mac:'CPU',lam:'CPU'},tm:{mac:'1–3 min',lam:'~1 min'}},
+ s3:{t:'Step 3 · Exp 8 math prompt',d:'One practice problem, thinking on, both models, seed reset before each run. This is the step where the machine matters: the edit\'s effect is that the model stops looping and finishes, which shows best at the full 32k budget.',hw:{mac:'M4 GPU (MPS), HF transformers, 8k budget',lam:'CUDA GPU, vLLM 0.33.0, full 32k'},tm:{mac:'10–30 min',lam:'3–6 min'}},
+ s4:{t:'Step 4 · Test Finder CBC check',d:'Three catalog records, five questions including one follow-up, greedy decoding, fresh conversation each time. Short answers, so it is quick anywhere.',hw:{mac:'M4 GPU (MPS)',lam:'CUDA GPU'},tm:{mac:'2–5 min',lam:'<1 min'}},
+ s5:{t:'Step 5 · Our own edit (if needed)',d:'Only if the base model makes a repeatable CBC error. The proposer (Astra or Claude) sees the practice failures only. One tensor delta is saved, hashed and frozen, then scored on the reserved paraphrases and controls. Editing is CPU work. Scoring is short generation.',hw:{mac:'CPU edit + MPS scoring',lam:'CPU edit + GPU scoring'},tm:{mac:'30–90 min',lam:'20–60 min'}}
+};
+const X={
+ hf:{t:'Hugging Face Hub',d:'Qwen/Qwen3.5-0.8B (original) and RikiyaT/Qwen3.5-0.8B-weight-space-programming (published edit), about 2 GB each in bf16.'},
+ logs:{t:'Authors\' logs (GitHub)',d:'exp8_math/practice/math_train.jsonl supplies one public practice problem, its expected answer and the authors\' generation settings (temp 0.6, top_p 0.95, top_k 20, presence_penalty 1.5, 32k tokens).'},
+ cat:{t:'Labcorp catalog records',d:'005009, 028142 and 005013, kept as six-character strings so the leading zeros survive. The catalog is the source of truth.'},
+ res:{t:'Reserved questions',d:'Fresh paraphrases and controls, written before any edit, including questions the base model gets right. They are never shown to the proposer and are scored only after the edit is frozen.'},
+ astra:{t:'OpenAI Astra (optional)',d:'Proposes one explicit tensor edit from the practice failures, which mirrors the paper. It needs your API key, set as an environment variable. Claude can propose the edit instead, with no key.'},
+ out:{t:'Notebook results (on your Mac)',d:'Diff table, step 3 outputs, CBC pass/fail table, edit record, and the three closing lines. Lambda outputs are copied back here before the instance is terminated.'}
+};
+const M={
+ local:{where:{s1:'mac',s2:'mac',s3:'mac',s4:'mac',s5:'mac'},title:'All local',desc:'Everything runs on the M4. No cost and no setup, but step 3 uses an 8k budget and HF transformers. Both models may run out of tokens, which would hide the edit\'s main effect.',figs:[['Total time','1.5–3 h'],['Lambda cost','$0'],['Step 3 budget','8k tokens'],['Step 3 engine','HF transformers']],note:'Disk: about 6–8 GB needed, about 18 GB free.'},
+ hybrid:{where:{s1:'mac',s2:'mac',s3:'lam',s4:'mac',s5:'mac'},title:'Hybrid (recommended)',desc:'The Mac does steps 1, 2, 4 and 5. That is not CPU only: the CBC check uses the M4\'s GPU through MPS. Lambda is rented for about an hour to run step 3 with vLLM at the full budget, and the results are copied back.',figs:[['Total time','1.5–2.5 h'],['Lambda billed','~1 h'],['Lambda cost','~$1–3'],['Step 3 budget','full 32k']],note:'About $2–6 if step 5 scoring also runs on Lambda (~2 h). Prices are approximate; see the table below.'},
+ lambda:{where:{s1:'lam',s2:'lam',s3:'lam',s4:'lam',s5:'lam'},title:'All Lambda',desc:'Everything runs on the GPU node. It is the fastest generation, but the instance stays billed while the notebook is written and debugged, and we need SSH access plus a copy-back.',figs:[['Total time','1–2 h'],['Lambda billed','2–3 h'],['Lambda cost','~$3–8'],['Step 3 budget','full 32k']],note:'Instance storage is wiped on terminate: copy results back first.'}
+};
+const svg=document.getElementById('map');
+const NS='http://www.w3.org/2000/svg';
+const W=280,H=56,laneX={mac:250,lam:640},stepY={s1:70,s2:160,s3:250,s4:340,s5:430};
+const srcPos={hf:[20,82],logs:[20,250],cat:[20,340],res:[20,452],astra:[20,540]};
+let mode='hybrid',sel=null;
+try{const v=localStorage.getItem('wspMode');if(M[v])mode=v}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+function txt(p,x,y,s,c){const t=el('text',{x,y,class:c},p);t.textContent=s;return t}
+function pos(id){if(S[id]){const w=M[mode].where[id];return[laneX[w]+W/2,stepY[id]+H/2,w]}if(id==='out')return[laneX.mac+W/2,560+H/2];const p=srcPos[id];return[p[0]+180/2,p[1]+44/2]}
+el('rect',{x:10,y:14,width:200,height:592,rx:12,class:'lane-src'});
+el('rect',{x:232,y:14,width:316,height:592,rx:12,class:'lane-mac'});
+el('rect',{x:622,y:14,width:316,height:592,rx:12,class:'lane-lam'});
+txt(svg,24,40,'Inputs','lt');
+const lm=txt(svg,246,40,'Your Mac · M4, 16 GB','lt');lm.style.fill='var(--macink)';
+const ll=txt(svg,636,40,'Lambda · rented GPU','lt');ll.style.fill='var(--lamink)';
+const defs=el('defs',{});const mk=el('marker',{id:'ar',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);
+el('path',{d:'M0,0 L10,5 L0,10 z',fill:'currentColor',opacity:.6},mk);
+const eg=el('g',{});
+const nodes={};
+function mkNode(id,x,y,w,h,title,sub){const g=el('g',{class:'node',tabindex:0,role:'button','aria-label':title});
+ el('rect',{x:0,y:0,width:w,height:h,rx:9},g);txt(g,12,sub?22:h/2+5,title,'nt');if(sub)txt(g,12,40,sub,'ns');
+ g.style.transform=`translate(${x}px,${y}px)`;g.addEventListener('click',()=>pick(id));
+ g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(id)}});nodes[id]=g;return g}
+mkNode('hf',...srcPos.hf,180,44,'HF Hub · 2 checkpoints');
+mkNode('logs',...srcPos.logs,180,44,'Authors\' Exp 8 logs');
+mkNode('cat',...srcPos.cat,180,44,'3 catalog records');
+mkNode('res',...srcPos.res,180,44,'Reserved questions');
+mkNode('astra',...srcPos.astra,180,44,'Astra API (optional)');
+mkNode('out',laneX.mac,560,W,H-12,'Notebook results + 3 lines');
+const subEl={};
+for(const id in S){const g=mkNode(id,0,0,W,H,S[id].t,'');subEl[id]=txt(g,12,40,'','ns')}
+const E=[['hf','s1','download'],['s1','s2','tensors'],['s1','s3','models'],['logs','s3','1 prompt'],['s1','s4','models'],['cat','s4','3 records'],['s4','s5','failures'],['astra','s5','proposes edit'],['res','s5','scored after freeze',1],['s3','out','copy back'],['s2','out',''],['s4','out',''],['s5','out','']];
+function edges(){eg.innerHTML='';for(const [a,b,l,h] of E){const[x1,y1]=pos(a),[x2,y2]=pos(b);
+ let sx,sy,tx,ty,d;const A=S[a]||a==='out',B=S[b]||b==='out';
+ if(!A){sx=x1+90;sy=y1;tx=x2-(B?W/2:90);ty=y2;const c=(tx-sx)/2;d=`M${sx},${sy} C${sx+c},${sy} ${tx-c},${ty} ${tx},${ty}`}
+ else if(Math.abs(x1-x2)<1){sx=x1+(b==='out'?0:-W/2+18);sy=y1+H/2;tx=x2+(b==='out'?0:-W/2+18);ty=y2-(b==='out'?(H-12)/2:H/2);
+  if(b==='out'||Math.abs(y2-y1)<=90){d=`M${sx},${sy} L${tx},${ty}`}else{d=`M${sx},${sy} C${sx-34},${sy+20} ${tx-34},${ty-20} ${tx},${ty}`}}
+ else{const r=x2>x1;sx=x1+(r?W/2:-W/2);sy=y1;tx=x2+(r?-W/2:W/2);ty=y2+(b==='out'?-8:0);const c=(tx-sx)/2;d=`M${sx},${sy} C${sx+c},${sy} ${tx-c},${ty} ${tx},${ty}`}
+ el('path',{d,class:'edge'+(h?' hide':''),'marker-end':'url(#ar)'},eg);
+ if(l){const mx=(sx+tx)/2,my=(sy+ty)/2;const t=txt(eg,A&&Math.abs(x1-x2)<1?sx+8:mx,A&&Math.abs(x1-x2)<1?my+4:my-6,l,'el');if(!(A&&Math.abs(x1-x2)<1))t.setAttribute('text-anchor','middle')}}}
+function render(){const m=M[mode];
+ for(const b of document.querySelectorAll('.modes button'))b.setAttribute('aria-pressed',b.dataset.m===mode);
+ for(const id in S){const w=m.where[id];nodes[id].style.transform=`translate(${laneX[w]}px,${stepY[id]}px)`;nodes[id].classList.toggle('onlam',w==='lam');subEl[id].textContent=S[id].hw[w]+' · '+S[id].tm[w]}
+ edges();
+ document.getElementById('ct').textContent='Estimated time and cost · '+m.title;
+ document.getElementById('figs').innerHTML=m.figs.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+ document.getElementById('cn').textContent=m.note;
+ document.getElementById('tb').innerHTML=Object.keys(S).map(id=>{const w=m.where[id];return `<tr><td>${esc(S[id].t)}</td><td><span class="tag ${w}">${w==='mac'?'Your Mac':'Lambda'}</span></td><td>${esc(S[id].hw[w])}</td><td class="num">${esc(S[id].tm[w])}</td></tr>`}).join('');
+ detail()}
+function detail(){const dt=document.getElementById('dt'),dd=document.getElementById('dd');
+ if(!sel){dt.textContent=M[mode].title;dd.innerHTML=`<p>${esc(M[mode].desc)}</p><p class="note">Click a box in the map to see what that piece does.</p>`;return}
+ const s=S[sel]||X[sel];dt.textContent=s.t;let h=`<p>${esc(s.d)}</p>`;
+ if(S[sel]){const w=M[mode].where[sel];h+=`<p><span class="tag ${w}">${w==='mac'?'Your Mac':'Lambda'}</span> ${esc(S[sel].hw[w])} · ${esc(S[sel].tm[w])}</p>`}
+ dd.innerHTML=h}
+function pick(id){sel=sel===id?null:id;for(const k in nodes)nodes[k].classList.toggle('sel',k===sel);detail()}
+for(const b of document.querySelectorAll('.modes button'))b.addEventListener('click',()=>{mode=b.dataset.m;try{localStorage.setItem('wspMode',mode)}catch(e){}render()});
+render();
+}
+</script>
+</body>
+</html>
